@@ -1,0 +1,19 @@
+{
+  // No popup suggestions while typing
+  "editor.quickSuggestions": { "other": "off", "comments": "off", "strings": "off" },
+  "editor.suggestOnTriggerCharacters": false,
+  "editor.wordBasedSuggestions": "off",
+  "editor.snippetSuggestions": "none",
+  "editor.acceptSuggestionOnEnter": "off",
+  "python.analysis.autoImportCompletions": false,
+
+  // No AI ghost text
+  "editor.inlineSuggest.enabled": false,
+  "github.copilot.enable": { "*": false },
+  "codeium.enableConfig": { "*": false },
+
+  // Extra practice
+  "editor.parameterHints.enabled": false,
+  "editor.autoClosingBrackets": "never",
+  "editor.autoClosingQuotes": "never"
+}
