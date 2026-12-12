@@ -24,7 +24,20 @@
 # -----------------------------------------------------------
 
 def covered_minutes(events):
-    pass
+    data = {}
+    for user,start,end in events:
+        for i in range(start,end):
+            if user not in data:
+                data[user]=set()
+                data[user].add(i)
+            else:
+                data[user].add(i)
+    output ={}
+    for k,v in data.items():
+        output[k]=len(v)
+    return output
+
+    
 
 
 # ---------------- harness (don't edit) ----------------
