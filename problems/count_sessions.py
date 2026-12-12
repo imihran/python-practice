@@ -33,7 +33,7 @@ def count_sessions(events, timeout):
         else:
             d_events[user].add(minutes)
     for k,v in d_events.items():
-        d_events[k]=sorted(list(v))
+        d_events[k]=sorted(v)
 
  
     output = {}
