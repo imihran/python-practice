@@ -50,65 +50,78 @@
 def shortest_quota_seconds(records, quota):
     data = {}
 
-    for r,t,s in records:
-        if r not in data:
-            data[r]= set()
-            data[r].add((t,s))
-        else:
-            data[r].add((t,s))
+    for source,ts,kb in records:
+        if source not in data:
+            data[source]= []
+        data[source].append([ts,kb])
     
     
-    for r,d in data.items():
-        data[r] = sorted(d,key=lambda r: r[0])   
+    for k,v in data.items():
+        data[k] = sorted(v,key=lambda x: x[0])   
 
-    for r,d in data.items():     
-        l = 0
-        r=1
-        current_volume = d[l][1]+d[r][1]
-        while r<len(d):
-            if(current_volume<quota):
-                r+=1
-                current_volume+=d[r][1]
-            else:
-                l+=1
-                current_volume-=d[l-1][1]
+  
+    output = {}
+    for source,values in data.items():     
+        left = 0
+        total = 0
+        best = None 
+        for right in range(len(values)):
+            total += values[right][1]
+            while (total>=quota):
+                duration = values[right][0]-values[left][0]
+                if (best == None or duration < best):
+                    best = duration 
+                total -= values[left][1]
+                left +=1
+    
+        output[source]=best
+    
+    return output 
+
+
+
+
+        
+
+        
+                
 
 
     
-    return data
+    return output
 
 
 
 # ---------------- harness (don't edit) ----------------
 import copy
 tests = [
-    # ([], 5, {}),
-    # ([("api", 7, 3)], 3, {"api": 0}),
-    # ([("api", 7, 3)], 4, {"api": None}),
+    ([], 5, {}),
+    ([("api", 7, 3)], 3, {"api": 0}),
+    ([("api", 7, 3)], 4, {"api": None}),
     ([("ingest", 12, 6), ("ingest", 0, 4), ("ingest", 10, 6), ("ingest", 3, 5)], 10,
      {"ingest": 2}),
-    # ([("api", 0, 2), ("api", 5, 2), ("api", 9, 2)], 4,
-    #  {"api": 4}),
-    # ([("api", 0, 2), ("api", 5, 2), ("api", 9, 2)], 5,
-    #  {"api": 9}),
-    # ([("api", 0, 3), ("api", 4, 3), ("api", 4, 3), ("api", 20, 1)], 6,
-    #  {"api": 0}),
-    # ([("api", 0, 1), ("api", 1, 1), ("api", 2, 1), ("api", 3, 5)], 5,
-    #  {"api": 0}),
-    # ([("api", 0, 1), ("api", 1, 1), ("api", 2, 1), ("api", 3, 5)], 6,
-    #  {"api": 1}),
-    # ([("api", 10, 4), ("api", 0, 4), ("api", 6, 4), ("api", 3, 4)], 8,
-    #  {"api": 3}),
-    # ([("api", 0, 5), ("web", 1, 1), ("api", 2, 5), ("web", 50, 1), ("web", 51, 1)], 2,
-    #  {"api": 0, "web": 1}),
-    # ([("api", 0, 1), ("web", 0, 9), ("api", 4, 1), ("web", 30, 9)], 9,
-    #  {"api": None, "web": 0}),
-    # ([("Web", 0, 2), ("web", 0, 2), ("Web", 8, 2)], 4,
-    #  {"Web": 8, "web": None}),
-    # ([("api", 100, 1), ("api", 0, 3), ("api", 40, 3), ("api", 41, 3), ("api", 90, 2)], 6,
-    #  {"api": 1}),
-    # ([("api", 5, 2), ("api", 5, 2), ("api", 5, 2)], 6,
-    #  {"api": 0}),
+    ([("api", 0, 2), ("api", 5, 2), ("api", 9, 2)], 4,
+     {"api": 4}),
+    ([("api", 0, 2), ("api", 5, 2), ("api", 9, 2)], 5,
+     {"api": 9}),
+    ([("api", 0, 3), ("api", 4, 3), ("api", 4, 3), ("api", 20, 1)], 6,
+     {"api": 0}),
+    ([("api", 0, 1), ("api", 1, 1), ("api", 2, 1), ("api", 3, 5)], 5,
+     {"api": 0}),
+    ([("api", 0, 1), ("api", 1, 1), ("api", 2, 1), ("api", 3, 5)], 6,
+     {"api": 1}),
+    ([("api", 10, 4), ("api", 0, 4), ("api", 6, 4), ("api", 3, 4)], 8,
+     {"api": 3}),
+    ([("api", 0, 5), ("web", 1, 1), ("api", 2, 5), ("web", 50, 1), ("web", 51, 1)], 2,
+     {"api": 0, "web": 1}),
+    ([("api", 0, 1), ("web", 0, 9), ("api", 4, 1), ("web", 30, 9)], 9,
+     {"api": None, "web": 0}),
+    ([("Web", 0, 2), ("web", 0, 2), ("Web", 8, 2)], 4,
+     {"Web": 8, "web": None}),
+    ([("api", 100, 1), ("api", 0, 3), ("api", 40, 3), ("api", 41, 3), ("api", 90, 2)], 6,
+     {"api": 1}),
+    ([("api", 5, 2), ("api", 5, 2), ("api", 5, 2)], 6,
+     {"api": 0}),
 ]
 passed = 0
 for i, (rec, quota, exp) in enumerate(tests, 1):
